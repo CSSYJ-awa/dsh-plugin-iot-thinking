@@ -1,6 +1,18 @@
 # dsh-plugin-iot-thinking
 
-IoT (Items of Thoughts) for **DeepSeek Harness 0.2.x**，以 **external bundle** 形式安装
+> **DSH 0.3 / Electron Desktop fork（CSSYJ，2026-12-26）**
+> 本仓库 fork 自 [`Roninton/IoT-items-of-thoughts`](https://github.com/Roninton/IoT-items-of-thoughts) 的 `dsh-plugin-iot-thinking`（upstream `f8ba644`，v0.2.0）。
+> 适配 **DSH 0.3.0-rc.1+**（在 `0.3.0-rc.5` Electron 桌面版上验证）：
+>
+> 1. `lib/seams.mjs` 优先解析 Electron 应用自带的 `resources/app.asar/dsh/node_modules`（`process.resourcesPath` / `process.execPath`），不再误用 `~/.dsh/profiles/node_modules` 里残留的旧版 `dsh-llm@0.1.0-rc.6`；Electron 的 fs/ESM 可透明 import `app.asar` 内模块。
+> 2. 设置卡 HTTP 桥（`lib/config-api.mjs`）的 8 条路由显式声明 `auth: "anonymous"` —— DSH 0.3 的 `webServer.register()` 默认 `required`；鉴权仍由插件自带的 `x-iot-thinking` 请求头 + 同源检查 + loopback 对端限制承担。
+> 3. 设置卡注册槽位从已移除的 `settings.plugins.tab` 迁移到 `plugins.item`（会话头下拉 `conversation.session.header.actions` 保留）。
+> 4. `package.json` 声明 `engines.dsh: >=0.3.0-rc.1 <0.4.0` 与 `@deepseek-ai/dsh-llm` peer 范围；版本号 `0.3.0`。
+>
+> 安装（桌面版 profile 推荐用本仓库打好的 tarball）：`dsh plugin add <本仓库路径>`，或把本目录打成 tgz 后通过插件页安装。
+
+
+IoT (Items of Thoughts) for **DeepSeek Harness 0.3.x**，以 **external bundle** 形式安装
 （设置 → 添加插件填绝对路径，或 `dsh plugin add`）。
 
 **IoT 的本质不是"压缩"，是"在 thinking 块结束那一刻改写它"。** 压缩只是决策型任务
@@ -278,8 +290,6 @@ $env:IOT_DSH_SEAM_ANCHORS = "<DSH_HOME>/dsh-<ver>/node_modules"
 7. **HTTP 路由自带门禁**：要求自定义头 `x-iot-thinking: 1`、只收同源文档、默认只接受
    loopback 对端。把 web 绑到 `0.0.0.0` 时设置卡默认会被 403 拒绝；要恢复就设
    `IOT_THINKING_ALLOW_REMOTE=1`，并把"谁能访问这个端口"当成安全边界来管理。
-8. **Electron 打包版（`app.asar`）不支持**：host 半个要从盘上找宿主的 `@deepseek-ai/dsh-llm`
-   （见 `lib/seams.mjs`），打包版把它放在归档里，外部进程看不见。现象是能聊天、能出答案，
-   只有 stderr 一行 `warning: 1 entry did not activate`，账本里没有 `constructed`。
+8. **Electron 打包版（`app.asar`）**：上游 v0.2.0 不支持；本 fork 已修复——`lib/seams.mjs` 会优先通过 `process.resourcesPath` / `process.execPath` 定位 `resources/app.asar/dsh/node_modules` 并用 `import(file://…/app.asar/…)` 加载宿主同实例的 `@deepseek-ai/dsh-llm`。已在 DSH 0.3.0-rc.5 桌面版验证；其它安装布局可设 `IOT_DSH_SEAM_ANCHORS`。
 9. **装完先看账本，别信"装上了"**：只有 `events.jsonl` 里出现 `constructed`，
    才说明这条 entry 真的激活了。

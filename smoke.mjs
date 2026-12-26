@@ -327,7 +327,7 @@ assert.ok(!("path" in status.payload.config), "config path stays off the wire");
   });
   const card = registered.find((entry) => entry.descriptor.id === "iot-thinking");
   assert.ok(card, "settings tab registered");
-  assert.equal(card.descriptor.name, "settings.plugins.tab");
+  assert.equal(card.descriptor.name, "plugins.item");
   assert.equal(typeof card.component, "function");
   const seat = registered.find((entry) => entry.descriptor.id === "iot-strategy");
   assert.ok(seat, "session header strategy seat registered");
